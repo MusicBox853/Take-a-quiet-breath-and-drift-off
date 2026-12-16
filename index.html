@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiet mind, gentle rest.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: dark;
@@ -12,50 +15,83 @@
       box-sizing: border-box;
     }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 680px;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 640px;
       margin: 0 auto;
-      padding: 40px 20px 64px;
-      line-height: 1.5;
+      padding: 44px 20px 72px;
+      line-height: 1.55;
       color: #f8fafc;
       min-height: 100vh;
       background-color: #0f172a;
       background-image:
-        linear-gradient(rgba(10, 15, 28, 0.72), rgba(10, 15, 28, 0.82)),
+        radial-gradient(circle at top, rgba(30, 41, 59, 0.45), rgba(8, 12, 24, 0.86)),
+        linear-gradient(rgba(10, 15, 28, 0.68), rgba(10, 15, 28, 0.84)),
         url("Background.jpg");
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
     }
     header {
-      margin-bottom: 24px;
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
     h1 {
-      font-size: 26px;
-      font-weight: 700;
-      margin: 0 0 6px;
-      letter-spacing: -0.015em;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0 0 8px;
+      letter-spacing: 0.01em;
+      color: #f8fafc;
     }
     p.subtitle {
-      margin: 0;
+      margin: 0 0 16px;
       font-size: 14px;
       color: #cbd5e1;
+    }
+    .mode-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .mode-btn:active {
+      transform: scale(0.98);
     }
     .playlist {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
     .track {
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
       padding: 16px 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .track.is-playing {
+      background: rgba(30, 41, 59, 0.86);
+      border-color: rgba(186, 230, 253, 0.45);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.48);
     }
     .track-title {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       margin-bottom: 10px;
       color: #f8fafc;
@@ -65,57 +101,26 @@
       height: 40px;
       display: block;
     }
+    footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 12.5px;
+      color: rgba(203, 213, 225, 0.78);
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>Quiet mind, gentle rest.</h1>
     <p class="subtitle">Tap play on any track to listen.</p>
+    <button type="button" id="loopModeBtn" class="mode-btn" aria-pressed="false">
+      Mode: Loop Whole Playlist
+    </button>
   </header>
 
   <main class="playlist">
     <section class="track">
-      <div class="track-title">1. Misty Evening Drift</div>
-      <audio controls preload="none">
-        <source src="Misty Evening Drift.mp3" type="audio/mpeg" />
-        Your browser does not support the audio element.
-      </audio>
-    </section>
-
-    <section class="track">
-      <div class="track-title">2. Quiet Keys Before Dawn</div>
-      <audio controls preload="none">
-        <source src="Quiet Keys Before Dawn.mp3" type="audio/mpeg" />
-        Your browser does not support the audio element.
-      </audio>
-    </section>
-
-    <section class="track">
-      <div class="track-title">3. Sleepwalking Through a Waltz</div>
-      <audio controls preload="none">
-        <source src="Sleepwalking Through a Waltz.mp3" type="audio/mpeg" />
-        Your browser does not support the audio element.
-      </audio>
-    </section>
-
-    <section class="track">
-      <div class="track-title">4. Slow Breathing Under Stars</div>
-      <audio controls preload="none">
-        <source src="Slow Breathing Under Stars.mp3" type="audio/mpeg" />
-        Your browser does not support the audio element.
-      </audio>
-    </section>
-
-    <section class="track">
-      <div class="track-title">5. Soft Echoes in the Dark</div>
-      <audio controls preload="none">
-        <source src="Soft Echoes in the Dark.mp3" type="audio/mpeg" />
-        Your browser does not support the audio element.
-      </audio>
-    </section>
-
-    <section class="track">
-      <div class="track-title">6. Floating Beyond the Clouds</div>
+      <div class="track-title">1. Floating Beyond the Clouds</div>
       <audio controls preload="none">
         <source src="Floating Beyond the Clouds.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
@@ -123,17 +128,84 @@
     </section>
 
     <section class="track">
-      <div class="track-title">7. Gentle Hum of Night</div>
+      <div class="track-title">2. Gentle Hum of Night</div>
       <audio controls preload="none">
         <source src="Gentle Hum of Night.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
     </section>
+
+    <section class="track">
+      <div class="track-title">3. Misty Evening Drift</div>
+      <audio controls preload="none">
+        <source src="Misty Evening Drift.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </section>
+
+    <section class="track">
+      <div class="track-title">4. Quiet Keys Before Dawn</div>
+      <audio controls preload="none">
+        <source src="Quiet Keys Before Dawn.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </section>
+
+    <section class="track">
+      <div class="track-title">5. Sleepwalking Through a Waltz</div>
+      <audio controls preload="none">
+        <source src="Sleepwalking Through a Waltz.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </section>
+
+    <section class="track">
+      <div class="track-title">6. Slow Breathing Under Stars</div>
+      <audio controls preload="none">
+        <source src="Slow Breathing Under Stars.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </section>
+
+    <section class="track">
+      <div class="track-title">7. Soft Echoes in the Dark</div>
+      <audio controls preload="none">
+        <source src="Soft Echoes in the Dark.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </section>
   </main>
+
+  <footer>Wishing you a calm night and restful sleep.</footer>
 
   <script>
     const FADE_DURATION = 3; // seconds for fade-in and fade-out
     const players = Array.from(document.querySelectorAll("audio"));
+    const cards = Array.from(document.querySelectorAll(".track"));
+    const loopModeBtn = document.getElementById("loopModeBtn");
+
+    let repeatSingleSong = false;
+
+    function setActiveCard(activeIndex) {
+      cards.forEach((card, i) => {
+        card.classList.toggle("is-playing", i === activeIndex);
+      });
+    }
+
+    function syncSingleLoopState() {
+      players.forEach((player) => {
+        player.loop = repeatSingleSong;
+      });
+      loopModeBtn.setAttribute("aria-pressed", String(repeatSingleSong));
+      loopModeBtn.textContent = repeatSingleSong
+        ? "Mode: Repeat Same Song"
+        : "Mode: Loop Whole Playlist";
+    }
+
+    loopModeBtn.addEventListener("click", () => {
+      repeatSingleSong = !repeatSingleSong;
+      syncSingleLoopState();
+    });
 
     let audioCtx = null;
     const nodes = new Map();
@@ -197,6 +269,7 @@
 
     players.forEach((player, index) => {
       player.addEventListener("play", () => {
+        setActiveCard(index);
         players.forEach((other, otherIndex) => {
           if (otherIndex !== index) {
             other.pause();
@@ -227,15 +300,23 @@
 
       player.addEventListener("pause", () => {
         resetGain(player);
+        const anyPlaying = players.some((p) => !p.paused);
+        if (!anyPlaying) {
+          setActiveCard(-1);
+        }
       });
 
       player.addEventListener("ended", () => {
         resetGain(player);
-        const nextPlayer = players[(index + 1) % players.length];
-        nextPlayer.currentTime = 0;
-        nextPlayer.play().catch(() => {});
+        if (!repeatSingleSong) {
+          const nextPlayer = players[(index + 1) % players.length];
+          nextPlayer.currentTime = 0;
+          nextPlayer.play().catch(() => {});
+        }
       });
     });
+
+    syncSingleLoopState();
   </script>
 </body>
 </html>
