@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sleep &amp; Relax Playlist</title>
+  <title>A little playlist, curated just for you..</title>
   <style>
     :root {
       color-scheme: dark;
@@ -69,14 +69,14 @@
 </head>
 <body>
   <header>
-    <h1>A little playlist, curated just for you.</h1>
+    <h1>A little playlist, curated just for you..</h1>
     <p class="subtitle">Tap play on any track to listen.</p>
   </header>
 
   <main class="playlist">
     <section class="track">
       <div class="track-title">1. Misty Evening Drift</div>
-      <audio controls preload="none">
+      <audio controls loop preload="none">
         <source src="Misty Evening Drift.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
@@ -84,7 +84,7 @@
 
     <section class="track">
       <div class="track-title">2. Quiet Keys Before Dawn</div>
-      <audio controls preload="none">
+      <audio controls loop preload="none">
         <source src="Quiet Keys Before Dawn.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
@@ -92,7 +92,7 @@
 
     <section class="track">
       <div class="track-title">3. Sleepwalking Through a Waltz</div>
-      <audio controls preload="none">
+      <audio controls loop preload="none">
         <source src="Sleepwalking Through a Waltz.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
@@ -100,7 +100,7 @@
 
     <section class="track">
       <div class="track-title">4. Slow Breathing Under Stars</div>
-      <audio controls preload="none">
+      <audio controls loop preload="none">
         <source src="Slow Breathing Under Stars.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
@@ -108,7 +108,7 @@
 
     <section class="track">
       <div class="track-title">5. Soft Echoes in the Dark</div>
-      <audio controls preload="none">
+      <audio controls loop preload="none">
         <source src="Soft Echoes in the Dark.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
@@ -116,7 +116,7 @@
 
     <section class="track">
       <div class="track-title">6. Floating Beyond the Clouds</div>
-      <audio controls preload="none">
+      <audio controls loop preload="none">
         <source src="Floating Beyond the Clouds.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
@@ -124,11 +124,34 @@
 
     <section class="track">
       <div class="track-title">7. Gentle Hum of Night</div>
-      <audio controls preload="none">
+      <audio controls loop preload="none">
         <source src="Gentle Hum of Night_trim.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
     </section>
   </main>
+
+  <script>
+    const players = Array.from(document.querySelectorAll("audio"));
+
+    // Only one song plays at a time
+    players.forEach((player, index) => {
+      player.addEventListener("play", () => {
+        players.forEach((other, otherIndex) => {
+          if (otherIndex !== index) {
+            other.pause();
+          }
+        });
+      });
+
+      // When a track finishes naturally, play the next track (and loop back to #1 after #7)
+      player.addEventListener("ended", () => {
+        if (!player.loop) {
+          const nextPlayer = players[(index + 1) % players.length];
+          nextPlayer.play().catch(() => {});
+        }
+      });
+    });
+  </script>
 </body>
 </html>
