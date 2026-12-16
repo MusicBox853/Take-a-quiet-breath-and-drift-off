@@ -132,18 +132,105 @@
   </main>
 
   <script>
+    const FADE_DURATION = 3; // seconds for fade-in and fade-out
     const players = Array.from(document.querySelectorAll("audio"));
+
+    let audioCtx = null;
+    const nodes = new Map();
+
+    function ensureAudioNode(player) {
+      if (nodes.has(player)) return nodes.get(player);
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+
+      const source = audioCtx.createMediaElementSource(player);
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.value = 1;
+      source.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      const entry = { gainNode, fadingOut: false };
+      nodes.set(player, entry);
+      return entry;
+    }
+
+    function fadeIn(player) {
+      const entry = ensureAudioNode(player);
+      if (!entry || !audioCtx) return;
+
+      entry.fadingOut = false;
+      const now = audioCtx.currentTime;
+      entry.gainNode.gain.cancelScheduledValues(now);
+      entry.gainNode.gain.setValueAtTime(0.0001, now);
+      entry.gainNode.gain.exponentialRampToValueAtTime(1, now + FADE_DURATION);
+    }
+
+    function fadeOut(player) {
+      const entry = ensureAudioNode(player);
+      if (!entry || !audioCtx || entry.fadingOut) return;
+
+      entry.fadingOut = true;
+      const now = audioCtx.currentTime;
+      const currentGain = Math.max(entry.gainNode.gain.value, 0.0001);
+      entry.gainNode.gain.cancelScheduledValues(now);
+      entry.gainNode.gain.setValueAtTime(currentGain, now);
+      entry.gainNode.gain.exponentialRampToValueAtTime(0.0001, now + FADE_DURATION);
+    }
+
+    function resetGain(player) {
+      const entry = nodes.get(player);
+      if (!entry || !audioCtx) return;
+
+      entry.fadingOut = false;
+      const now = audioCtx.currentTime;
+      entry.gainNode.gain.cancelScheduledValues(now);
+      entry.gainNode.gain.setValueAtTime(1, now);
+    }
 
     players.forEach((player, index) => {
       player.addEventListener("play", () => {
         players.forEach((other, otherIndex) => {
           if (otherIndex !== index) {
             other.pause();
+            resetGain(other);
           }
         });
+        fadeIn(player);
+      });
+
+      player.addEventListener("timeupdate", () => {
+        if (player.paused || !Number.isFinite(player.duration) || player.duration <= FADE_DURATION) {
+          return;
+        }
+        const remaining = player.duration - player.currentTime;
+        if (remaining <= FADE_DURATION && remaining > 0) {
+          fadeOut(player);
+        }
+      });
+
+      player.addEventListener("seeked", () => {
+        if (!player.paused && Number.isFinite(player.duration)) {
+          const remaining = player.duration - player.currentTime;
+          if (remaining > FADE_DURATION) {
+            resetGain(player);
+          }
+        }
+      });
+
+      player.addEventListener("pause", () => {
+        resetGain(player);
       });
 
       player.addEventListener("ended", () => {
+        resetGain(player);
         const nextPlayer = players[(index + 1) % players.length];
         nextPlayer.currentTime = 0;
         nextPlayer.play().catch(() => {});
