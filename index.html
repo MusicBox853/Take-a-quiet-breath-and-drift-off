@@ -46,7 +46,7 @@
       color: #f8fafc;
     }
     p.subtitle {
-      margin: 0 0 14px;
+      margin: 0 0 16px;
       font-size: 14px;
       color: #cbd5e1;
     }
@@ -69,11 +69,6 @@
     }
     .mode-btn:active {
       transform: scale(0.98);
-    }
-    p.background-note {
-      margin: 12px 0 0;
-      font-size: 13px;
-      color: #cbd5e1;
     }
     .playlist {
       display: flex;
@@ -121,7 +116,6 @@
     <button type="button" id="loopModeBtn" class="mode-btn" aria-pressed="false">
       Mode: Loop Whole Playlist
     </button>
-    <p class="background-note">When the screen locks or hides the song list page, keep looping the music.</p>
   </header>
 
   <main class="playlist">
@@ -192,6 +186,8 @@
 
     let repeatSingleSong = false;
     let currentIndex = 0;
+    let keepLoopingInBackground = false;
+    let userPausedManually = false;
 
     function getTrackTitle(index) {
       const titleEl = cards[index]?.querySelector(".track-title");
@@ -215,6 +211,9 @@
     function playTrack(index) {
       const targetIndex = ((index % players.length) + players.length) % players.length;
       currentIndex = targetIndex;
+      keepLoopingInBackground = true;
+      userPausedManually = false;
+
       const targetPlayer = players[targetIndex];
       players.forEach((other, i) => {
         if (i !== targetIndex) {
@@ -229,11 +228,15 @@
 
     if ("mediaSession" in navigator) {
       navigator.mediaSession.setActionHandler("play", () => {
+        keepLoopingInBackground = true;
+        userPausedManually = false;
         const active = players[currentIndex] || players[0];
         updateMediaSession(currentIndex);
         active.play().catch(() => {});
       });
       navigator.mediaSession.setActionHandler("pause", () => {
+        userPausedManually = true;
+        keepLoopingInBackground = false;
         const active = players[currentIndex];
         if (active) active.pause();
       });
@@ -329,6 +332,8 @@
     players.forEach((player, index) => {
       player.addEventListener("play", () => {
         currentIndex = index;
+        keepLoopingInBackground = true;
+        userPausedManually = false;
         setActiveCard(index);
         updateMediaSession(index);
         players.forEach((other, otherIndex) => {
@@ -369,10 +374,21 @@
 
       player.addEventListener("ended", () => {
         resetGain(player);
-        if (!repeatSingleSong) {
+        if (!repeatSingleSong && keepLoopingInBackground && !userPausedManually) {
           playTrack(index + 1);
         }
       });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!keepLoopingInBackground || userPausedManually) return;
+      const active = players[currentIndex];
+      if (active && active.paused) {
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        active.play().catch(() => {});
+      }
     });
 
     syncSingleLoopState();
