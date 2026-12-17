@@ -120,23 +120,7 @@
 
   <main class="playlist">
     <section class="track">
-      <div class="track-title">1. Floating Beyond the Clouds</div>
-      <audio controls preload="none">
-        <source src="Floating Beyond the Clouds.mp3" type="audio/mpeg" />
-        Your browser does not support the audio element.
-      </audio>
-    </section>
-
-    <section class="track">
-      <div class="track-title">2. Gentle Hum of Night</div>
-      <audio controls preload="none">
-        <source src="Gentle Hum of Night.mp3" type="audio/mpeg" />
-        Your browser does not support the audio element.
-      </audio>
-    </section>
-
-    <section class="track">
-      <div class="track-title">3. Misty Evening Drift</div>
+      <div class="track-title">1. Misty Evening Drift</div>
       <audio controls preload="none">
         <source src="Misty Evening Drift.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
@@ -144,7 +128,7 @@
     </section>
 
     <section class="track">
-      <div class="track-title">4. Quiet Keys Before Dawn</div>
+      <div class="track-title">2. Quiet Keys Before Dawn</div>
       <audio controls preload="none">
         <source src="Quiet Keys Before Dawn.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
@@ -152,7 +136,7 @@
     </section>
 
     <section class="track">
-      <div class="track-title">5. Sleepwalking Through a Waltz</div>
+      <div class="track-title">3. Sleepwalking Through a Waltz</div>
       <audio controls preload="none">
         <source src="Sleepwalking Through a Waltz.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
@@ -160,7 +144,7 @@
     </section>
 
     <section class="track">
-      <div class="track-title">6. Slow Breathing Under Stars</div>
+      <div class="track-title">4. Slow Breathing Under Stars</div>
       <audio controls preload="none">
         <source src="Slow Breathing Under Stars.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
@@ -168,9 +152,25 @@
     </section>
 
     <section class="track">
-      <div class="track-title">7. Soft Echoes in the Dark</div>
+      <div class="track-title">5. Soft Echoes in the Dark</div>
       <audio controls preload="none">
         <source src="Soft Echoes in the Dark.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </section>
+
+    <section class="track">
+      <div class="track-title">6. Floating Beyond the Clouds</div>
+      <audio controls preload="none">
+        <source src="Floating Beyond the Clouds.mp3" type="audio/mpeg" />
+        Your browser does not support the audio element.
+      </audio>
+    </section>
+
+    <section class="track">
+      <div class="track-title">7. Gentle Hum of Night</div>
+      <audio controls preload="none">
+        <source src="Gentle Hum of Night_trim.mp3" type="audio/mpeg" />
         Your browser does not support the audio element.
       </audio>
     </section>
@@ -185,6 +185,59 @@
     const loopModeBtn = document.getElementById("loopModeBtn");
 
     let repeatSingleSong = false;
+    let currentIndex = 0;
+
+    function getTrackTitle(index) {
+      const titleEl = cards[index]?.querySelector(".track-title");
+      return titleEl ? titleEl.textContent.trim() : `Track ${index + 1}`;
+    }
+
+    function updateMediaSession(index) {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: getTrackTitle(index),
+          artist: "Sleep & Relax",
+          album: "Quiet mind, gentle rest.",
+          artwork: [
+            { src: "Background.jpg", sizes: "512x512", type: "image/jpeg" }
+          ]
+        });
+      } catch (_) {}
+    }
+
+    function playTrack(index) {
+      const targetIndex = ((index % players.length) + players.length) % players.length;
+      currentIndex = targetIndex;
+      const targetPlayer = players[targetIndex];
+      players.forEach((other, i) => {
+        if (i !== targetIndex) {
+          other.pause();
+          resetGain(other);
+        }
+      });
+      targetPlayer.currentTime = 0;
+      updateMediaSession(targetIndex);
+      targetPlayer.play().catch(() => {});
+    }
+
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.setActionHandler("play", () => {
+        const active = players[currentIndex] || players[0];
+        updateMediaSession(currentIndex);
+        active.play().catch(() => {});
+      });
+      navigator.mediaSession.setActionHandler("pause", () => {
+        const active = players[currentIndex];
+        if (active) active.pause();
+      });
+      navigator.mediaSession.setActionHandler("nexttrack", () => {
+        playTrack(currentIndex + 1);
+      });
+      navigator.mediaSession.setActionHandler("previoustrack", () => {
+        playTrack(currentIndex - 1);
+      });
+    }
 
     function setActiveCard(activeIndex) {
       cards.forEach((card, i) => {
@@ -269,7 +322,9 @@
 
     players.forEach((player, index) => {
       player.addEventListener("play", () => {
+        currentIndex = index;
         setActiveCard(index);
+        updateMediaSession(index);
         players.forEach((other, otherIndex) => {
           if (otherIndex !== index) {
             other.pause();
@@ -309,9 +364,7 @@
       player.addEventListener("ended", () => {
         resetGain(player);
         if (!repeatSingleSong) {
-          const nextPlayer = players[(index + 1) % players.length];
-          nextPlayer.currentTime = 0;
-          nextPlayer.play().catch(() => {});
+          playTrack(index + 1);
         }
       });
     });
